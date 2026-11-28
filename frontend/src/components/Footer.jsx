@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useStoreConfig } from "../context/StoreConfigContext.jsx";
 import {
   ShieldCheck,
   Truck,
@@ -11,6 +12,12 @@ import {
 } from "./icons/LucideIcons.jsx";
 
 const Footer = () => {
+  const { config } = useStoreConfig();
+  const contactPhone = config?.contactPhone || "+91 98765 43210";
+  const contactEmail = config?.contactEmail || "contact@vishaljewellery.com";
+  const storeName = config?.storeName || "Vishal Jewellery Store";
+  const tagline = config?.tagline || "Haute Joaillerie & Solitaires";
+  const telHref = `tel:${contactPhone.replace(/[^+\d]/g, "")}`;
   return (
     <footer className="mt-28 bg-[#09150D] text-stone-300 font-sans border-t border-gold-400/20 relative overflow-hidden">
       {/* Decorative Gold Glow in Background */}
@@ -71,10 +78,10 @@ const Footer = () => {
             </div>
             <div>
               <span className="font-editorial text-2xl font-bold tracking-tight text-white block leading-tight">
-                Vishal Jewellery
+                {storeName}
               </span>
               <span className="text-[10px] font-cinzel tracking-widest uppercase font-semibold text-gold-400 block">
-                Haute Joaillerie & Solitaires
+                {tagline}
               </span>
             </div>
           </Link>
@@ -135,20 +142,20 @@ const Footer = () => {
             <li className="flex items-center gap-2.5">
               <Phone className="w-4 h-4 text-gold-400 shrink-0" />
               <a
-                href="tel:+917905239681"
+                href={telHref}
                 className="hover:text-gold-300 transition-colors font-medium font-sans"
               >
-                +91 79052 39681
+                {contactPhone}
               </a>
             </li>
 
             <li className="flex items-center gap-2.5">
               <Mail className="w-4 h-4 text-gold-400 shrink-0" />
               <a
-                href="mailto:contact@vishaljewellery.com"
+                href={`mailto:${contactEmail}`}
                 className="hover:text-gold-300 transition-colors font-medium"
               >
-                contact@vishaljewellery.com
+                {contactEmail}
               </a>
             </li>
 

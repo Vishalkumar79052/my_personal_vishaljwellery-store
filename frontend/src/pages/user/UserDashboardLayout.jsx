@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { useCart } from "../../context/CartContext.jsx";
+import ThemeToggle from "../../components/ThemeToggle.jsx";
 import {
   LayoutDashboard,
   ShoppingCart,
@@ -65,7 +66,7 @@ const UserDashboardLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B110E] text-[#1F2421] dark:text-[#F4F1EA] flex flex-col font-sans transition-colors">
       {/* Top Luxury Customer Account Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
@@ -94,8 +95,9 @@ const UserDashboardLayout = () => {
             </Link>
           </div>
 
-          {/* Right: Storefront shortcut, Bag & Customer Profile */}
+          {/* Right: Storefront shortcut, Theme Toggle, Bag & Customer Profile */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link
               to="/shop"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors shadow-2xs"
@@ -250,7 +252,7 @@ const UserDashboardLayout = () => {
           </div>
 
           {/* Boutique Concierge Card */}
-          <div className="p-4 rounded-3xl bg-gradient-to-br from-[#F4EFEA] to-[#ECE5DC] border border-stone-200/80 space-y-2">
+          <div className="p-4 rounded-3xl bg-gradient-to-br from-[#F4EFEA] to-[#ECE5DC] dark:from-[#16221C] dark:to-[#111A15] border border-stone-200/80 space-y-2">
             <div className="flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-amber-700" />
               <p className="font-display font-bold text-xs text-stone-900">Bespoke Concierge</p>

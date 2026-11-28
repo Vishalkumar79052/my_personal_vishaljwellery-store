@@ -95,7 +95,7 @@ const Login = () => {
         <div className="pt-4 border-t border-stone-100 text-center text-xs text-stone-500">
           <span>New to Vishal Jewellery? </span>
           <Link to="/register" className="font-bold text-forest-950 hover:text-gold-700 hover:underline">
-            Join the Maison
+            Join the Store
           </Link>
         </div>
 

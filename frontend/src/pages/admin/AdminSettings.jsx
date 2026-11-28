@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import api from "../../api/axios.js";
+import { useStoreConfig } from "../../context/StoreConfigContext.jsx";
 import {
   Settings,
   CheckCircle,
@@ -13,6 +14,7 @@ import {
 } from "../../components/icons/LucideIcons.jsx";
 
 const AdminSettings = () => {
+  const { refreshConfig } = useStoreConfig();
   const [settings, setSettings] = useState({
     storeName: "Vishal Jewellery Store",
     tagline: "Haute Joaillerie & Certified Solitaires",
@@ -55,6 +57,7 @@ const AdminSettings = () => {
     try {
       const res = await api.put("/admin/settings", settings);
       setSettings(res.data);
+      refreshConfig();
       setNotice("Store settings and operational preferences saved successfully.");
       setTimeout(() => setNotice(""), 3500);
     } catch (err) {
@@ -201,7 +204,9 @@ const AdminSettings = () => {
               </div>
 
               <div>
-                <label className="block font-semibold text-stone-700 mb-1">Free Insured Shipping Threshold ($)</label>
+                <label className="block font-semibold text-stone-700 mb-1">
+                  Free Insured Shipping Threshold ({settings.currencySymbol || "$"})
+                </label>
                 <input
                   type="number"
                   min="0"
@@ -303,7 +308,7 @@ const AdminSettings = () => {
             <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
               <p className="font-bold">Security Note</p>
               <p className="text-[11px] text-emerald-800/80">
-
+                Changes saved here immediately update storefront contact details, shipping thresholds, and dashboard low-stock alerts. Access is restricted to verified administrators.
               </p>
             </div>
           </div>

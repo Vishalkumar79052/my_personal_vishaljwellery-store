@@ -19,20 +19,16 @@ export const autoSeedMongoIfEmpty = async () => {
       });
       console.log(`[MongoDB] Admin user ${adminEmail} created successfully.`);
     } else {
-      // Ensure existing admin account is active, has admin role, and matches demo credentials
+      // Ensure existing admin account is active and has admin role without overwriting custom password
       let needsSave = false;
       if (existingAdmin.role !== "admin" || !existingAdmin.isActive) {
         existingAdmin.role = "admin";
         existingAdmin.isActive = true;
         needsSave = true;
       }
-      if (!(await existingAdmin.matchPassword("vishal123"))) {
-        existingAdmin.password = "vishal123";
-        needsSave = true;
-      }
       if (needsSave) {
         await existingAdmin.save();
-        console.log(`[MongoDB] Admin user ${adminEmail} role/status/password synchronized.`);
+        console.log(`[MongoDB] Admin user ${adminEmail} role/status synchronized.`);
       }
     }
 

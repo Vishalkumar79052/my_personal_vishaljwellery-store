@@ -1,4 +1,30 @@
+import mongoose from "mongoose";
 import Product from "../models/Product.js";
+
+const PRODUCT_MUTABLE_FIELDS = [
+  "name",
+  "description",
+  "price",
+  "compareAtPrice",
+  "category",
+  "brand",
+  "image",
+  "images",
+  "stock",
+  "sku",
+  "isFeatured",
+  "isActive",
+];
+
+function pickProductFields(body = {}) {
+  const data = {};
+  for (const field of PRODUCT_MUTABLE_FIELDS) {
+    if (body[field] !== undefined) {
+      data[field] = body[field];
+    }
+  }
+  return data;
+}
 
 // @desc Get all products (with search, filter, pagination)
 // @route GET /api/products
@@ -71,6 +97,9 @@ export const getProducts = async (req, res) => {
 // @desc Get single product
 // @route GET /api/products/:id
 export const getProductById = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: "Product not found" });
+  }
   const product = await Product.findById(req.params.id);
   if (!product) return res.status(404).json({ message: "Product not found" });
   res.json(product);
@@ -86,16 +115,30 @@ export const getCategories = async (req, res) => {
 // @desc Add a review to a product
 // @route POST /api/products/:id/reviews
 export const addReview = async (req, res) => {
-  const { rating, comment } = req.body;
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+  const rating = Number(req.body.rating);
+  const comment = typeof req.body.comment === "string" ? req.body.comment.trim() : "";
+
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+    return res.status(400).json({ message: "Rating must be a number between 1 and 5" });
+  }
+  if (!comment) {
+    return res.status(400).json({ message: "Review comment is required" });
+  }
+
   const product = await Product.findById(req.params.id);
   if (!product) return res.status(404).json({ message: "Product not found" });
 
-  const alreadyReviewed = product.reviews.find((r) => r.user.toString() === req.user._id.toString());
+  const alreadyReviewed = product.reviews.find((r) => r.user?.toString() === req.user._id.toString());
   if (alreadyReviewed) return res.status(400).json({ message: "You already reviewed this product" });
 
   product.reviews.push({ user: req.user._id, name: req.user.name, rating, comment });
   product.numReviews = product.reviews.length;
-  product.rating = product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length;
+  product.rating = Number(
+    (product.reviews.reduce((sum, r) => sum + r.rating, 0) / product.reviews.length).toFixed(2)
+  );
 
   await product.save();
   res.status(201).json({ message: "Review added" });
@@ -106,14 +149,17 @@ export const addReview = async (req, res) => {
 // @desc Create product
 // @route POST /api/admin/products
 export const createProduct = async (req, res) => {
-  const product = await Product.create(req.body);
+  const product = await Product.create(pickProductFields(req.body));
   res.status(201).json(product);
 };
 
 // @desc Update product
 // @route PUT /api/admin/products/:id
 export const updateProduct = async (req, res) => {
-  const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: "Product not found" });
+  }
+  const product = await Product.findByIdAndUpdate(req.params.id, pickProductFields(req.body), {
     new: true,
     runValidators: true,
   });
@@ -124,6 +170,9 @@ export const updateProduct = async (req, res) => {
 // @desc Delete product
 // @route DELETE /api/admin/products/:id
 export const deleteProduct = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: "Product not found" });
+  }
   const product = await Product.findByIdAndDelete(req.params.id);
   if (!product) return res.status(404).json({ message: "Product not found" });
   res.json({ message: "Product removed" });

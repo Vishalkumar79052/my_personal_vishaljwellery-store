@@ -39,5 +39,20 @@ categorySchema.statics.seedDefaultsIfEmpty = async function () {
   }
 };
 
-const Category = mongoose.model("Category", categorySchema);
+import { MockCategory } from "../config/mockStore.js";
+
+const MongooseCategory = mongoose.model("Category", categorySchema);
+
+const Category = new Proxy(MongooseCategory, {
+  get(target, prop) {
+    if (mongoose.connection.readyState === 1) {
+      return target[prop];
+    }
+    if (prop in MockCategory) {
+      return MockCategory[prop];
+    }
+    return target[prop];
+  },
+});
+
 export default Category;

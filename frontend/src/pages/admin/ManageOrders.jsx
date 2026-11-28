@@ -1144,6 +1144,10 @@ const ManageOrders = () => {
                   <span>Insured Shipping:</span>
                   <span>${invoiceOrder.shippingPrice?.toFixed(2) || "0.00"}</span>
                 </div>
+                <div className="flex justify-between text-stone-500">
+                  <span>Tax &amp; Customs:</span>
+                  <span>${invoiceOrder.taxPrice?.toFixed(2) || "0.00"}</span>
+                </div>
                 <div className="flex justify-between font-display font-bold text-base text-emerald-950 pt-2 border-t border-stone-200">
                   <span>Total Due:</span>
                   <span>${invoiceOrder.totalPrice?.toFixed(2)}</span>

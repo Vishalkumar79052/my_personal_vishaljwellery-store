@@ -228,7 +228,7 @@ const Addresses = () => {
               key={addr._id}
               className={`bg-white rounded-3xl p-6 border transition-all shadow-soft flex flex-col justify-between relative ${
                 addr.isDefault
-                  ? "border-emerald-600/60 ring-1 ring-emerald-600/30 bg-gradient-to-br from-white to-[#F9F8F5]"
+                  ? "border-emerald-600/60 ring-1 ring-emerald-600/30 bg-gradient-to-br from-white to-[#F9F8F5] dark:from-[#131D18] dark:to-[#192820]"
                   : "border-stone-200/80 hover:border-amber-300/80"
               }`}
             >

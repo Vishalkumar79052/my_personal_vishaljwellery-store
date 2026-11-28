@@ -184,11 +184,12 @@ const Wishlist = () => {
           {safeItems.map((product) => {
 
             const isOutOfStock = product.stock <= 0;
-            const originalPrice = product.price;
-            const hasDiscount = product.discount > 0;
-            const finalPrice = hasDiscount
-              ? originalPrice * (1 - product.discount / 100)
-              : originalPrice;
+            const finalPrice = Number(product.price) || 0;
+            const compareAtPrice = Number(product.compareAtPrice) || 0;
+            const hasDiscount = compareAtPrice > finalPrice && finalPrice > 0;
+            const discountPercent = hasDiscount
+              ? Math.round(((compareAtPrice - finalPrice) / compareAtPrice) * 100)
+              : 0;
 
             return (
               <div
@@ -220,9 +221,9 @@ const Wishlist = () => {
 
                     {/* Badges */}
                     <div className="absolute top-3 left-3 flex flex-col gap-1.5">
-                      {hasDiscount && (
+                      {hasDiscount && discountPercent > 0 && (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-400 text-emerald-950 uppercase tracking-wider">
-                          {product.discount}% Off
+                          {discountPercent}% Off
                         </span>
                       )}
                       {isOutOfStock ? (
@@ -258,7 +259,7 @@ const Wishlist = () => {
                       </span>
                       {hasDiscount && (
                         <span className="text-xs text-stone-400 line-through">
-                          ${originalPrice.toFixed(2)}
+                          ${compareAtPrice.toFixed(2)}
                         </span>
                       )}
                     </div>

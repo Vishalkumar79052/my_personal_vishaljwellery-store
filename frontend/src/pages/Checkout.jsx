@@ -3,6 +3,7 @@ import { useNavigate, Link } from "react-router-dom";
 import api from "../api/axios.js";
 import { useCart } from "../context/CartContext.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
+import { useStoreConfig } from "../context/StoreConfigContext.jsx";
 import {
   Sparkles,
   ShieldCheck,
@@ -27,6 +28,7 @@ const emptyAddress = {
 const Checkout = () => {
   const { cart, subtotal, clearCart } = useCart();
   const { user } = useAuth();
+  const { config } = useStoreConfig();
   const navigate = useNavigate();
 
   const [address, setAddress] = useState(emptyAddress);
@@ -35,7 +37,8 @@ const Checkout = () => {
   const [placing, setPlacing] = useState(false);
   const [error, setError] = useState("");
 
-  const shipping = subtotal > 100 ? 0 : 9.99;
+  const freeShippingThreshold = Number(config?.freeShippingThreshold ?? 500);
+  const shipping = subtotal >= freeShippingThreshold ? 0 : 9.99;
   const tax = Number((subtotal * 0.08).toFixed(2));
   const total = Number((subtotal + shipping + tax).toFixed(2));
 

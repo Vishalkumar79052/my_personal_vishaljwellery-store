@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import User from "../models/User.js";
 import generateToken from "../utils/generateToken.js";
 
@@ -110,11 +111,15 @@ export const getWishlist = async (req, res) => {
 // @route POST /api/auth/wishlist/:productId
 export const addToWishlist = async (req, res) => {
   const { productId } = req.params;
+  if (!mongoose.Types.ObjectId.isValid(productId)) {
+    return res.status(400).json({ message: "Invalid product ID" });
+  }
   const user = await User.findById(req.user._id);
   if (!user) return res.status(404).json({ message: "User not found" });
 
-  const alreadySaved = user.wishlist.some((id) => id.toString() === productId);
+  const alreadySaved = (user.wishlist || []).some((id) => id.toString() === productId);
   if (!alreadySaved) {
+    user.wishlist = user.wishlist || [];
     user.wishlist.push(productId);
     await user.save();
   }
@@ -226,7 +231,18 @@ export const deleteAddress = async (req, res) => {
   const user = await User.findById(req.user._id);
   if (!user) return res.status(404).json({ message: "User not found" });
 
-  user.addresses = user.addresses.filter((a) => a._id.toString() !== addressId);
+  const wasDefault = (user.addresses || []).some((a) => a._id.toString() === addressId && a.isDefault);
+  user.addresses = (user.addresses || []).filter((a) => a._id.toString() !== addressId);
+
+  if (wasDefault) {
+    if (user.addresses.length > 0) {
+      user.addresses[0].isDefault = true;
+      user.address = user.addresses[0];
+    } else {
+      user.address = undefined;
+    }
+  }
+
   await user.save();
   res.json(user.addresses);
 };

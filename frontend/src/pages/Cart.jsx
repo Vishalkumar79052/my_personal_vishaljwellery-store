@@ -1,5 +1,6 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "../context/CartContext.jsx";
+import { useStoreConfig } from "../context/StoreConfigContext.jsx";
 import {
   Sparkles,
   ShoppingBag,
@@ -11,7 +12,10 @@ import {
 
 const Cart = () => {
   const { cart, subtotal, updateQuantity, removeFromCart, loading } = useCart();
+  const { config } = useStoreConfig();
   const navigate = useNavigate();
+  const freeShippingThreshold = Number(config?.freeShippingThreshold ?? 500);
+  const shippingCost = subtotal >= freeShippingThreshold ? 0 : 9.99;
 
   const validCartItems = (Array.isArray(cart) ? cart : []).filter(
     (item) => item && item.product
@@ -158,7 +162,7 @@ const Cart = () => {
               <div className="flex justify-between text-stone-600">
                 <span>Insured Doorstep Shipping</span>
                 <span className="font-semibold text-emerald-800">
-                  {subtotal > 100 ? "Complimentary" : "$9.99"}
+                  {shippingCost === 0 ? "Complimentary" : `$${shippingCost.toFixed(2)}`}
                 </span>
               </div>
 
@@ -172,7 +176,7 @@ const Cart = () => {
               <div className="pt-3 border-t border-stone-100 flex justify-between text-sm sm:text-base font-bold text-stone-950">
                 <span>Estimated Total</span>
                 <span className="font-sans text-xl text-forest-950">
-                  ${(subtotal + (subtotal > 100 ? 0 : 9.99) + subtotal * 0.08).toFixed(2)}
+                  ${(subtotal + shippingCost + subtotal * 0.08).toFixed(2)}
                 </span>
               </div>
             </div>

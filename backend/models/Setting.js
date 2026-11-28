@@ -30,5 +30,20 @@ settingSchema.statics.getStoreSettings = async function () {
   return settings;
 };
 
-const Setting = mongoose.model("Setting", settingSchema);
+import { MockSetting } from "../config/mockStore.js";
+
+const MongooseSetting = mongoose.model("Setting", settingSchema);
+
+const Setting = new Proxy(MongooseSetting, {
+  get(target, prop) {
+    if (mongoose.connection.readyState === 1) {
+      return target[prop];
+    }
+    if (prop in MockSetting) {
+      return MockSetting[prop];
+    }
+    return target[prop];
+  },
+});
+
 export default Setting;

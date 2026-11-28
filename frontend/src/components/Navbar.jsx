@@ -2,6 +2,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
+import ThemeToggle from "./ThemeToggle.jsx";
 import {
   ShieldCheck,
   User,
@@ -101,7 +102,9 @@ const Navbar = () => {
             )}
           </Link>
 
-          <div className="h-4 w-px bg-stone-300 mx-1" />
+          <div className="h-4 w-px bg-stone-300 dark:bg-stone-700 mx-1" />
+
+          <ThemeToggle />
 
           {user ? (
             <div className="flex items-center gap-2.5">
@@ -159,7 +162,7 @@ const Navbar = () => {
                 to="/register"
                 className="px-4 py-1.5 rounded-full text-xs font-semibold bg-emerald-900 hover:bg-emerald-800 text-amber-100 transition-colors shadow-xs"
               >
-                Join Maison
+                Register here
               </Link>
             </div>
           )}
@@ -167,6 +170,7 @@ const Navbar = () => {
 
         {/* Mobile Hamburger Button */}
         <div className="flex lg:hidden items-center gap-2">
+          <ThemeToggle compact />
           <Link
             to="/cart"
             className="relative p-2 rounded-xl text-stone-700 hover:bg-stone-100"
@@ -267,7 +271,7 @@ const Navbar = () => {
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-center py-2.5 rounded-xl bg-emerald-900 text-amber-100 font-bold"
                 >
-                  Register
+                  Register here
                 </Link>
               </div>
             )}

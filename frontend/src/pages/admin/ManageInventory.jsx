@@ -27,7 +27,7 @@ const ManageInventory = () => {
   const loadInventory = () => {
     setLoading(true);
     api
-      .get("/products", { params: { limit: 250 } })
+      .get("/products", { params: { limit: 250, isActive: "all" } })
       .then((res) => {
         const list = Array.isArray(res.data?.products) ? res.data.products : Array.isArray(res.data) ? res.data : [];
         setProducts(list);

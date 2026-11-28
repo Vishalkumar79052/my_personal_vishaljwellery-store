@@ -2,12 +2,14 @@ process.env.NODE_ENV = "test";
 process.env.DISABLE_REMOTE_PROXY = "true";
 process.env.JWT_SECRET = "test_jwt_secret_min_32_characters_long_12345";
 
+import fs from "fs";
+import path from "path";
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import app from "../backend/server.js";
 import { computeOrderTimeline } from "../frontend/src/utils/orderTimeline.js";
 
 describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
+  let app;
   let server;
   let baseUrl = "";
   let adminToken = "";
@@ -16,6 +18,7 @@ describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
 
   before(async () => {
     try {
+      ({ default: app } = await import("../backend/server.js"));
       await new Promise((resolve, reject) => {
         server = app.listen(0, "127.0.0.1", (err) => {
           if (err) return reject(err);
@@ -209,18 +212,17 @@ describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
       assert.ok("productCount" in stats, "stats should include productCount");
     });
 
-    it("GET /api/admin/upload/status should return Cloudinary active status", async () => {
+    it("GET /api/admin/upload/status should return media storage status", async () => {
       const res = await fetch(`${baseUrl}/api/admin/upload/status`, {
         headers: { Authorization: `Bearer ${adminToken}` },
       });
       assert.equal(res.status, 200);
       const status = await res.json();
-      assert.equal(status.cloudinaryConfigured, true, "Cloudinary should be configured");
-      assert.equal(status.cloudName, "itepncom", "Cloud name should match configured account");
-      assert.equal(status.provider, "cloudinary");
+      assert.equal(typeof status.cloudinaryConfigured, "boolean");
+      assert.ok(["cloudinary", "local"].includes(status.provider));
     });
 
-    it("POST /api/admin/upload should upload product image to Cloudinary CDN", async () => {
+    it("POST /api/admin/upload should upload product image and return a valid URL", async () => {
       const formData = new FormData();
       const samplePng = Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
@@ -241,8 +243,16 @@ describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
       const data = await res.json();
       assert.equal(data.success, true);
       assert.ok(data.url, "Should return an image URL");
-      assert.equal(data.provider, "cloudinary", "Should upload to Cloudinary");
-      assert.ok(data.url.includes("cloudinary.com"), "URL should be a Cloudinary CDN link");
+      assert.ok(["cloudinary", "local"].includes(data.provider));
+      if (data.provider === "cloudinary") {
+        assert.ok(data.url.includes("cloudinary.com"), "URL should be a Cloudinary CDN link");
+      } else {
+        assert.ok(data.url.startsWith("/uploads/"), "Fallback URL should point to /uploads/");
+        const localFile = path.resolve(process.cwd(), data.url.replace(/^\//, ""));
+        if (fs.existsSync(localFile)) {
+          fs.unlinkSync(localFile);
+        }
+      }
     });
 
     it("GET /api/admin/users should return users with order stats", async () => {
@@ -451,7 +461,9 @@ describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
       assert.equal(timeline[1].isCompleted, false);
       assert.equal(timeline[1].isPending, true);
       assert.equal(timeline[2].isCompleted, false);
+      assert.equal(timeline[2].isPending, true);
       assert.equal(timeline[3].isCompleted, false);
+      assert.equal(timeline[3].isPending, true);
     });
 
     it("PUT /api/admin/orders/:id/status should reject transitioning a cancelled order to delivered", async () => {
@@ -532,6 +544,106 @@ describe("Vishal Jewellery Store — Automated Integration Test Suite", () => {
         const unpaidOrder = await unpayRes.json();
         assert.equal(unpaidOrder.isPaid, false);
       }
+    });
+  });
+
+  describe("7. Store Settings, Categories, Registration Phone, Cart Stock Limits & Cancellation Stock Restore", () => {
+    it("GET /api/store/config, /api/admin/categories, and /api/admin/settings should work seamlessly", async () => {
+      const configRes = await fetch(`${baseUrl}/api/store/config`);
+      assert.equal(configRes.status, 200);
+      const configData = await configRes.json();
+      assert.ok(configData.storeName);
+      assert.ok(Array.isArray(configData.categories));
+
+      const catRes = await fetch(`${baseUrl}/api/admin/categories`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(catRes.status, 200);
+      const cats = await catRes.json();
+      assert.ok(Array.isArray(cats) && cats.length > 0);
+
+      const settingsRes = await fetch(`${baseUrl}/api/admin/settings`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      });
+      assert.equal(settingsRes.status, 200);
+      const settings = await settingsRes.json();
+      assert.equal(typeof settings.freeShippingThreshold, "number");
+    });
+
+    it("POST /api/auth/register should preserve phone number and return safe user", async () => {
+      const uniqueEmail = `patron_${Date.now()}@example.com`;
+      const regRes = await fetch(`${baseUrl}/api/auth/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: "Priya Sharma",
+          email: uniqueEmail,
+          password: "password123",
+          phone: "+91 98765 43210",
+        }),
+      });
+      assert.equal(regRes.status, 201);
+      const regData = await regRes.json();
+      assert.equal(regData.user.phone, "+91 98765 43210");
+      assert.equal(regData.user.password, undefined);
+    });
+
+    it("Cart should enforce cumulative stock limits and Order cancellation should restore stock", async () => {
+      // Set demo product stock to 5
+      await fetch(`${baseUrl}/api/admin/products/${demoProductId}/stock`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({ stock: 5 }),
+      });
+
+      // Add 3 units
+      const add1 = await fetch(`${baseUrl}/api/cart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${userToken}` },
+        body: JSON.stringify({ productId: demoProductId, quantity: 3 }),
+      });
+      assert.equal(add1.status, 201);
+
+      // Adding 3 more (total 6 > stock 5) should fail with 400
+      const add2 = await fetch(`${baseUrl}/api/cart`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${userToken}` },
+        body: JSON.stringify({ productId: demoProductId, quantity: 3 }),
+      });
+      assert.equal(add2.status, 400);
+
+      // Checkout 3 units -> stock should become 2
+      const orderRes = await fetch(`${baseUrl}/api/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${userToken}` },
+        body: JSON.stringify({
+          shippingAddress: {
+            fullName: "Demo Shopper",
+            line1: "123 Orchard Lane",
+            city: "Mumbai",
+            postalCode: "400001",
+          },
+          paymentMethod: "cod",
+        }),
+      });
+      assert.equal(orderRes.status, 201);
+      const createdOrder = await orderRes.json();
+
+      const afterCheckoutProd = await (await fetch(`${baseUrl}/api/products/${demoProductId}`)).json();
+      assert.equal(afterCheckoutProd.stock, 2);
+
+      // Cancel order -> stock should restore back to 5
+      const cancelRes = await fetch(`${baseUrl}/api/orders/${createdOrder._id}/cancel`, {
+        method: "PUT",
+        headers: { Authorization: `Bearer ${userToken}` },
+      });
+      assert.equal(cancelRes.status, 200);
+
+      const afterCancelProd = await (await fetch(`${baseUrl}/api/products/${demoProductId}`)).json();
+      assert.equal(afterCancelProd.stock, 5);
     });
   });
 });

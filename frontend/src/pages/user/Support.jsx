@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useStoreConfig } from "../../context/StoreConfigContext.jsx";
 import {
   HelpCircle,
   Phone,
@@ -36,6 +37,7 @@ const faqs = [
 ];
 
 const Support = () => {
+  const { config } = useStoreConfig();
   const [openFaq, setOpenFaq] = useState(0);
   const [subject, setSubject] = useState("");
   const [category, setCategory] = useState("sizing");
@@ -75,7 +77,9 @@ const Support = () => {
             <h3 className="font-display font-bold text-sm text-stone-900">Direct Concierge Desk</h3>
             <p className="text-xs text-stone-500 mt-0.5">Mon–Sat, 10:00 AM – 8:00 PM IST</p>
           </div>
-          <p className="font-mono text-sm font-bold text-emerald-950">+91 (022) 2854-9900</p>
+          <p className="font-mono text-sm font-bold text-emerald-950">
+            {config?.contactPhone || "+91 98765 43210"}
+          </p>
         </div>
 
         <div className="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-soft space-y-3">
@@ -86,7 +90,9 @@ const Support = () => {
             <h3 className="font-display font-bold text-sm text-stone-900">High Jewellery Atelier</h3>
             <p className="text-xs text-stone-500 mt-0.5">Response within 4 business hours</p>
           </div>
-          <p className="text-xs font-semibold text-stone-800">concierge@vishaljewellery.com</p>
+          <p className="text-xs font-semibold text-stone-800">
+            {config?.contactEmail || "contact@vishaljewellery.com"}
+          </p>
         </div>
 
         <div className="bg-white rounded-3xl p-6 border border-stone-200/80 shadow-soft space-y-3">
@@ -98,7 +104,7 @@ const Support = () => {
             <p className="text-xs text-stone-500 mt-0.5">Private Salon Viewings by RSVP</p>
           </div>
           <p className="text-xs text-stone-700 leading-relaxed">
-            Suite 402, High Jewellery Enclave, Bandra West, Mumbai 400050
+            {config?.storeAddress || "104 Heritage Jewellers Boulevard, Zaveri Bazaar, Mumbai 400002, India"}
           </p>
         </div>
       </div>

@@ -76,7 +76,8 @@ export const computeOrderTimeline = (order) => {
   const isDispatchCompleted =
     !isCancelled && (status === "delivered" || (status === "shipped" && hasTracking));
   const isDispatchActive = !isCancelled && status === "shipped" && !hasTracking;
-  const isDispatchPending = !isCancelled && (status === "pending" || status === "processing");
+  const isDispatchPending =
+    !isCancelled && (status === "pending" || status === "confirmed" || status === "processing");
 
   const step3 = {
     key: "shipped",
@@ -104,7 +105,7 @@ export const computeOrderTimeline = (order) => {
   const isDeliveredCompleted = !isCancelled && status === "delivered";
   const isDeliveredActive = !isCancelled && status === "shipped";
   const isDeliveredPending =
-    !isCancelled && (status === "pending" || status === "processing");
+    !isCancelled && (status === "pending" || status === "confirmed" || status === "processing");
 
   const step4 = {
     key: "delivered",

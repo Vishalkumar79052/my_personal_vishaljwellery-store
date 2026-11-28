@@ -72,10 +72,12 @@ const ManageProducts = () => {
   const [deletingProduct, setDeletingProduct] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
+  const [categories, setCategories] = useState(JEWELLERY_CATEGORIES);
+
   const loadProducts = () => {
     setLoading(true);
     api
-      .get("/products", { params: { limit: 200 } })
+      .get("/products", { params: { limit: 200, isActive: "all" } })
       .then((res) => {
         const list = Array.isArray(res.data?.products) ? res.data.products : Array.isArray(res.data) ? res.data : [];
         setProducts(list);
@@ -90,6 +92,14 @@ const ManageProducts = () => {
 
   useEffect(() => {
     loadProducts();
+    api
+      .get("/admin/categories")
+      .then((res) => {
+        if (Array.isArray(res.data) && res.data.length > 0) {
+          setCategories(res.data.map((c) => c.name).filter(Boolean));
+        }
+      })
+      .catch(() => {});
   }, []);
 
   // Sync search from URL param if present
@@ -356,7 +366,7 @@ const ManageProducts = () => {
           >
             All Categories
           </button>
-          {JEWELLERY_CATEGORIES.map((cat) => (
+          {categories.map((cat) => (
             <button
               key={cat}
               onClick={() => setCategoryFilter(cat)}
@@ -683,7 +693,7 @@ const ManageProducts = () => {
                     onChange={(e) => setForm({ ...form, category: e.target.value })}
                     className="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white focus:border-emerald-600"
                   >
-                    {JEWELLERY_CATEGORIES.map((c) => (
+                    {categories.map((c) => (
                       <option key={c} value={c}>
                         {c}
                       </option>
@@ -852,8 +862,13 @@ const ManageProducts = () => {
                         placeholder="https://images.unsplash.com/..."
                         value={form.image}
                         onChange={(e) => {
-                          setForm({ ...form, image: e.target.value });
-                          if (e.target.value) setPreviewImages([e.target.value]);
+                          const url = e.target.value;
+                          setForm((prev) => ({
+                            ...prev,
+                            image: url,
+                            images: url ? [url] : [],
+                          }));
+                          setPreviewImages(url ? [url] : []);
                         }}
                         className="flex-1 px-3 py-1.5 rounded-xl border border-stone-200"
                       />

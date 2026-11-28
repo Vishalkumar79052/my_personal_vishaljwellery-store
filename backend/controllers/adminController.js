@@ -1,6 +1,9 @@
+import mongoose from "mongoose";
 import User from "../models/User.js";
 import Product from "../models/Product.js";
 import Order from "../models/Order.js";
+import Setting from "../models/Setting.js";
+import Category from "../models/Category.js";
 
 // @desc Get comprehensive executive dashboard stats
 // @route GET /api/admin/stats
@@ -13,6 +16,8 @@ export const getStats = async (req, res) => {
     else if (range === "1y") days = 365;
 
     const rangeStartDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    const settings = await Setting.getStoreSettings();
+    const lowStockThreshold = Math.max(1, Number(settings?.lowStockThreshold) || 5);
 
     const [
       userCount,
@@ -41,7 +46,7 @@ export const getStats = async (req, res) => {
         { $match: { status: { $ne: "cancelled" }, isPaid: false } },
         { $group: { _id: null, total: { $sum: "$totalPrice" } } },
       ]),
-      Product.find({ stock: { $gt: 0, $lte: 5 } }).select("name stock price image category sku").limit(8),
+      Product.find({ stock: { $gt: 0, $lte: lowStockThreshold } }).select("name stock price image category sku").limit(8),
       Product.find({ stock: { $lte: 0 } }).select("name stock price image category sku").limit(8),
       Order.find().sort({ createdAt: -1 }).limit(8).populate("user", "name email"),
       Order.aggregate([
@@ -124,7 +129,7 @@ export const getStats = async (req, res) => {
     const totalInventoryValue = inventoryValuationAgg[0]?.totalValue || 0;
     const totalInventoryUnits = inventoryValuationAgg[0]?.totalUnits || 0;
     const outOfStockCount = await Product.countDocuments({ stock: { $lte: 0 } });
-    const lowStockCount = await Product.countDocuments({ stock: { $gt: 0, $lte: 5 } });
+    const lowStockCount = await Product.countDocuments({ stock: { $gt: 0, $lte: lowStockThreshold } });
 
     res.json({
       // Backward-compatible core keys for tests and UI
@@ -202,6 +207,9 @@ export const getUsers = async (req, res) => {
 // @route GET /api/admin/users/:id/orders
 export const getUserOrders = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "User not found" });
+    }
     const orders = await Order.find({ user: req.params.id })
       .sort({ createdAt: -1 })
       .populate("user", "name email");
@@ -216,6 +224,9 @@ export const getUserOrders = async (req, res) => {
 // @route PUT /api/admin/products/:id/stock
 export const updateProductStock = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "Product not found" });
+    }
     const { stock, action, amount } = req.body;
     const product = await Product.findById(req.params.id);
     if (!product) return res.status(404).json({ message: "Product not found" });
@@ -246,14 +257,25 @@ export const updateProductStock = async (req, res) => {
 // @route PUT /api/admin/users/:id
 export const updateUser = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "User not found" });
+    }
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: "User not found" });
 
     if (user.role === "admin" && req.body.isActive === false) {
       return res.status(400).json({ message: "Cannot deactivate administrator accounts" });
     }
+    if (req.user && req.user._id.toString() === user._id.toString() && req.body.role && req.body.role !== "admin") {
+      return res.status(400).json({ message: "Cannot remove your own administrator role" });
+    }
 
-    if (req.body.role) user.role = req.body.role;
+    if (req.body.role) {
+      if (!["user", "admin"].includes(req.body.role)) {
+        return res.status(400).json({ message: "Invalid user role" });
+      }
+      user.role = req.body.role;
+    }
     if (typeof req.body.isActive === "boolean") user.isActive = req.body.isActive;
 
     const updated = await user.save();
@@ -268,6 +290,9 @@ export const updateUser = async (req, res) => {
 // @route DELETE /api/admin/users/:id
 export const deleteUser = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "User not found" });
+    }
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: "User not found" });
     if (user.role === "admin") return res.status(400).json({ message: "Cannot delete an admin account" });
@@ -280,8 +305,6 @@ export const deleteUser = async (req, res) => {
 };
 
 // ---------- Store Settings Management ----------
-import Setting from "../models/Setting.js";
-import Category from "../models/Category.js";
 
 // @desc Get boutique settings
 // @route GET /api/admin/settings
@@ -299,10 +322,7 @@ export const getStoreSettings = async (req, res) => {
 // @route PUT /api/admin/settings
 export const updateStoreSettings = async (req, res) => {
   try {
-    let settings = await Setting.findOne();
-    if (!settings) {
-      settings = new Setting();
-    }
+    let settings = await Setting.getStoreSettings();
 
     const {
       storeName,
@@ -323,8 +343,8 @@ export const updateStoreSettings = async (req, res) => {
     if (contactPhone) settings.contactPhone = contactPhone.trim();
     if (currency) settings.currency = currency.trim();
     if (currencySymbol) settings.currencySymbol = currencySymbol.trim();
-    if (lowStockThreshold !== undefined) settings.lowStockThreshold = Number(lowStockThreshold);
-    if (freeShippingThreshold !== undefined) settings.freeShippingThreshold = Number(freeShippingThreshold);
+    if (lowStockThreshold !== undefined) settings.lowStockThreshold = Math.max(1, Number(lowStockThreshold) || 5);
+    if (freeShippingThreshold !== undefined) settings.freeShippingThreshold = Math.max(0, Number(freeShippingThreshold) || 0);
     if (storeAddress) settings.storeAddress = storeAddress.trim();
     if (aboutStory) settings.aboutStory = aboutStory.trim();
 
@@ -398,6 +418,9 @@ export const createCategory = async (req, res) => {
 // @route PUT /api/admin/categories/:id
 export const updateCategory = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "Category not found" });
+    }
     const category = await Category.findById(req.params.id);
     if (!category) return res.status(404).json({ message: "Category not found" });
 
@@ -428,6 +451,9 @@ export const updateCategory = async (req, res) => {
 // @route DELETE /api/admin/categories/:id
 export const deleteCategory = async (req, res) => {
   try {
+    if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+      return res.status(404).json({ message: "Category not found" });
+    }
     const category = await Category.findById(req.params.id);
     if (!category) return res.status(404).json({ message: "Category not found" });
 

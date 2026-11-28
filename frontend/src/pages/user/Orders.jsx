@@ -27,6 +27,12 @@ const statusBadges = {
     dot: "bg-amber-500",
     icon: Clock,
   },
+  confirmed: {
+    label: "Confirmed by Atelier",
+    bg: "bg-teal-50 text-teal-900 border-teal-200",
+    dot: "bg-teal-500",
+    icon: CheckCircle,
+  },
   processing: {
     label: "In Atelier Preparation",
     bg: "bg-blue-50 text-blue-900 border-blue-200",
@@ -145,7 +151,7 @@ const Orders = () => {
 
     // Tab filter
     if (activeTab === "processing") {
-      if (order.status !== "pending" && order.status !== "processing") return false;
+      if (order.status !== "pending" && order.status !== "confirmed" && order.status !== "processing") return false;
     } else if (activeTab === "shipped") {
       if (order.status !== "shipped") return false;
     } else if (activeTab === "delivered") {
@@ -313,7 +319,7 @@ const Orders = () => {
           {filteredOrders.map((order) => {
             const badge = statusBadges[order.status] || statusBadges.pending;
             const BadgeIcon = badge.icon;
-            const canCancel = order.status === "pending" || order.status === "processing";
+            const canCancel = ["pending", "confirmed", "processing"].includes(order.status);
 
             return (
               <div

@@ -104,7 +104,7 @@ const OrderDetail = () => {
     );
   }
 
-  const canCancel = order.status === "pending" || order.status === "processing";
+  const canCancel = ["pending", "confirmed", "processing"].includes(order.status);
 
   return (
     <div className="space-y-6 print:m-0 print:p-0">
@@ -190,7 +190,7 @@ const OrderDetail = () => {
 
         {/* Courier Dispatch Banner if Shipped */}
         {order.trackingNumber && (
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-stone-50 to-amber-50/40 border border-purple-200/80 flex flex-wrap items-center justify-between gap-3 text-xs mb-6">
+          <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-50 via-stone-50 to-amber-50/40 dark:from-purple-950/40 dark:via-[#131D18] dark:to-amber-950/30 border border-purple-200/80 flex flex-wrap items-center justify-between gap-3 text-xs mb-6">
             <div className="flex items-center gap-3">
               <div className="w-9 h-9 rounded-xl bg-purple-900 text-purple-100 flex items-center justify-center">
                 <Truck className="w-5 h-5" />

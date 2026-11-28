@@ -58,7 +58,9 @@ const ProductCard = ({ product }) => {
             </p>
             <div className="flex items-center text-amber-500 text-[11px] font-semibold shrink-0">
               <span>★</span>
-              <span className="text-stone-600 text-[10px] ml-0.5">4.9</span>
+              <span className="text-stone-600 text-[10px] ml-0.5">
+                {product.rating > 0 ? Number(product.rating).toFixed(1) : "5.0"}
+              </span>
             </div>
           </div>
 

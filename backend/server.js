@@ -14,6 +14,8 @@ import productRoutes from "./routes/productRoutes.js";
 import cartRoutes from "./routes/cartRoutes.js";
 import orderRoutes from "./routes/orderRoutes.js";
 import adminRoutes from "./routes/adminRoutes.js";
+import Setting from "./models/Setting.js";
+import Category from "./models/Category.js";
 
 dotenv.config();
 await connectDB();
@@ -41,9 +43,19 @@ if (!fs.existsSync(distPath) && process.env.NODE_ENV !== "test") {
 
 const app = express();
 
+const allowedOrigins = (process.env.CLIENT_URL || "")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: (origin, callback) => callback(null, true),
+    origin: (origin, callback) => {
+      if (!origin || process.env.NODE_ENV !== "production" || allowedOrigins.length === 0 || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
@@ -109,6 +121,26 @@ const remoteBackendProxy = async (req, res, next) => {
 };
 
 app.get("/api/health", (req, res) => res.json({ status: "ok", backend: REMOTE_BACKEND || "local", db: getDbStatus() }));
+
+app.get("/api/store/config", async (req, res) => {
+  await Category.seedDefaultsIfEmpty();
+  const [settings, categories] = await Promise.all([
+    Setting.getStoreSettings(),
+    Category.find().sort({ sortOrder: 1, name: 1 }),
+  ]);
+  res.json({
+    storeName: settings.storeName,
+    tagline: settings.tagline,
+    contactEmail: settings.contactEmail,
+    contactPhone: settings.contactPhone,
+    currency: settings.currency,
+    currencySymbol: settings.currencySymbol,
+    freeShippingThreshold: settings.freeShippingThreshold,
+    storeAddress: settings.storeAddress,
+    aboutStory: settings.aboutStory,
+    categories,
+  });
+});
 
 // Route through remote backend proxy if configured, falling back to local handlers
 app.use("/api", remoteBackendProxy);

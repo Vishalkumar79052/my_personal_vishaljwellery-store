@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Outlet, NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import ThemeToggle from "../../components/ThemeToggle.jsx";
 import {
   LayoutDashboard,
   Package,
@@ -90,7 +91,7 @@ const AdminDashboardLayout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] flex flex-col font-sans">
+    <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B110E] text-[#1F2421] dark:text-[#F4F1EA] flex flex-col font-sans transition-colors">
       {/* Top Luxury Executive Header */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs">
         <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
@@ -145,8 +146,9 @@ const AdminDashboardLayout = () => {
             </div>
           </form>
 
-          {/* Right: Actions, Storefront Link, Admin Badge & Logout */}
+          {/* Right: Actions, Theme Toggle, Storefront Link, Admin Badge & Logout */}
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link
               to="/"
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-950 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 transition-colors shadow-2xs"
@@ -197,7 +199,7 @@ const AdminDashboardLayout = () => {
                 {!collapsed && (
                   <div>
                     <p className="text-[11px] font-semibold tracking-wider text-amber-800 uppercase">Management</p>
-                    <p className="font-display text-base text-stone-900 font-bold">Admin Console</p>
+                    <p className="font-display text-base text-stone-900 font-bold">Admin</p>
                   </div>
                 )}
                 <button
@@ -254,7 +256,9 @@ const AdminDashboardLayout = () => {
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                     <span className="font-semibold text-emerald-950 text-[11px]">Cloud Media Live</span>
                   </div>
-                  <p className="text-[11px] text-stone-500">Cloudinary CDN synced for high-res jewellery assets.</p>
+                  <p className="text-[11px] text-stone-500">
+                    Cloudinary CDN &amp; local upload fallback active.
+                  </p>
                 </div>
               </div>
             )}

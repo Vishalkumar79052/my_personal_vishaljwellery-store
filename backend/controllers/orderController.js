@@ -2,69 +2,121 @@ import mongoose from "mongoose";
 import Order from "../models/Order.js";
 import Product from "../models/Product.js";
 import User from "../models/User.js";
+import Setting from "../models/Setting.js";
+
+async function restoreOrderStock(order) {
+  if (!order?.items?.length) return;
+  for (const item of order.items) {
+    const productId = item.product?._id || item.product;
+    const qty = Number(item.quantity ?? item.qty) || 0;
+    if (productId && qty > 0) {
+      await Product.findByIdAndUpdate(productId, { $inc: { stock: qty } });
+    }
+  }
+}
 
 // @desc Create new order from cart (checkout)
 // @route POST /api/orders
 export const createOrder = async (req, res) => {
   const { shippingAddress, paymentMethod = "cod" } = req.body;
 
+  if (
+    !shippingAddress ||
+    !shippingAddress.fullName?.trim() ||
+    !shippingAddress.line1?.trim() ||
+    !shippingAddress.city?.trim() ||
+    !shippingAddress.postalCode?.trim()
+  ) {
+    return res.status(400).json({
+      message: "Complete shipping address (full name, address line 1, city, and postal code) is required",
+    });
+  }
+
   const user = await User.findById(req.user._id).populate("cart.product");
-  if (!user || !Array.isArray(user.cart) || user.cart.length === 0) {
+  const validCart = (user?.cart || []).filter((item) => item && item.product);
+  if (!user || validCart.length === 0) {
     return res.status(400).json({ message: "Cart is empty" });
   }
 
   let itemsPrice = 0;
   const items = [];
+  const decremented = [];
 
-  for (const cartItem of user.cart) {
+  for (const cartItem of validCart) {
     const product = cartItem.product;
-    if (!product || product.stock < cartItem.quantity) {
-      return res.status(400).json({ message: `Insufficient stock for ${product?.name || "item"}` });
+    const qty = Math.floor(Number(cartItem.quantity) || 0);
+    if (!product || product.isActive === false || qty < 1) {
+      for (const prev of decremented) {
+        await Product.findByIdAndUpdate(prev.id, { $inc: { stock: prev.qty } });
+      }
+      return res.status(400).json({ message: `Unavailable item in cart: ${product?.name || "item"}` });
     }
-    itemsPrice += product.price * cartItem.quantity;
+
+    const updatedProduct = await Product.findOneAndUpdate(
+      { _id: product._id, stock: { $gte: qty } },
+      { $inc: { stock: -qty } },
+      { new: true }
+    );
+
+    if (!updatedProduct) {
+      for (const prev of decremented) {
+        await Product.findByIdAndUpdate(prev.id, { $inc: { stock: prev.qty } });
+      }
+      return res.status(400).json({ message: `Insufficient stock for ${product.name}` });
+    }
+
+    decremented.push({ id: product._id, qty });
+    itemsPrice += product.price * qty;
     items.push({
       product: product._id,
       name: product.name,
       image: product.image,
       sku: product.sku || "",
       price: product.price,
-      quantity: cartItem.quantity,
+      quantity: qty,
     });
   }
 
-  const shippingPrice = itemsPrice > 100 ? 0 : 9.99;
+  const settings = await Setting.getStoreSettings();
+  const freeShippingThreshold = Number(settings?.freeShippingThreshold ?? 500);
+  const shippingPrice = itemsPrice >= freeShippingThreshold ? 0 : 9.99;
   const taxPrice = Number((itemsPrice * 0.08).toFixed(2));
   const totalPrice = Number((itemsPrice + shippingPrice + taxPrice).toFixed(2));
 
-  const order = await Order.create({
-    user: user._id,
-    items,
-    shippingAddress,
-    paymentMethod,
-    itemsPrice,
-    shippingPrice,
-    taxPrice,
-    totalPrice,
-    status: "pending",
-    statusHistory: [
-      {
-        status: "pending",
-        changedAt: new Date(),
-        adminName: "Boutique Checkout System",
-        notes: "Acquisition placed by client via online checkout",
-      },
-    ],
-  });
-
-  // decrement stock
-  for (const cartItem of user.cart) {
-    await Product.findByIdAndUpdate(cartItem.product._id, {
-      $inc: { stock: -cartItem.quantity },
+  let order;
+  try {
+    order = await Order.create({
+      user: user._id,
+      items,
+      shippingAddress,
+      paymentMethod,
+      itemsPrice: Number(itemsPrice.toFixed(2)),
+      shippingPrice,
+      taxPrice,
+      totalPrice,
+      status: "pending",
+      statusHistory: [
+        {
+          status: "pending",
+          changedAt: new Date(),
+          adminName: "Boutique Checkout System",
+          notes: "Acquisition placed by client via online checkout",
+        },
+      ],
     });
+  } catch (err) {
+    for (const prev of decremented) {
+      await Product.findByIdAndUpdate(prev.id, { $inc: { stock: prev.qty } });
+    }
+    throw err;
   }
 
-  user.cart = [];
-  await user.save();
+  // Clear persisted cart on the raw user record
+  const rawUser = await User.findById(req.user._id);
+  if (rawUser) {
+    rawUser.cart = [];
+    await rawUser.save();
+  }
 
   res.status(201).json(order);
 };
@@ -129,6 +181,7 @@ export const cancelMyOrder = async (req, res) => {
   });
 
   await order.save();
+  await restoreOrderStock(order);
   res.json(order);
 };
 
@@ -185,11 +238,15 @@ export const getAllOrders = async (req, res) => {
 // @desc Update order status, tracking info, and payment status
 // @route PUT /api/admin/orders/:id/status
 export const updateOrderStatus = async (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) {
+    return res.status(404).json({ message: "Order not found" });
+  }
   const { status, trackingNumber, carrier, notes, isPaid } = req.body;
   const order = await Order.findById(req.params.id);
   if (!order) return res.status(404).json({ message: "Order not found" });
 
   const oldStatus = order.status;
+  let shouldRestoreStock = false;
 
   if (status) {
     const validStatuses = ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"];
@@ -209,6 +266,10 @@ export const updateOrderStatus = async (req, res) => {
       return res.status(400).json({
         message: "Cannot cancel an order that is already delivered. Please process through returns.",
       });
+    }
+
+    if (status === "cancelled" && oldStatus !== "cancelled") {
+      shouldRestoreStock = true;
     }
 
     order.status = status;
@@ -264,5 +325,8 @@ export const updateOrderStatus = async (req, res) => {
   }
 
   await order.save();
+  if (shouldRestoreStock) {
+    await restoreOrderStock(order);
+  }
   res.json(order);
 };

@@ -53,7 +53,7 @@ const Register = () => {
             VJ
           </div>
           <h1 className="font-editorial text-3xl sm:text-4xl font-bold text-stone-950">
-            Join the Maison
+            Join the Store
           </h1>
           <p className="text-xs text-stone-500">
             Create your patron profile to track hallmarked acquisitions and enjoy bespoke privileges.
@@ -142,13 +142,13 @@ const Register = () => {
             disabled={loading}
             className="btn-primary w-full !py-3.5 shadow-gold text-center justify-center mt-2"
           >
-            <span>{loading ? "Creating Profile…" : "Register as Maison Patron"}</span>
+            <span>{loading ? "Creating Profile…" : "Register the Store"}</span>
             <ArrowRight className="w-4 h-4 text-amber-300" />
           </button>
         </form>
 
         <div className="pt-4 border-t border-stone-100 text-center text-xs text-stone-500">
-          <span>Already a patron? </span>
+          <span>Already a Registered? </span>
           <Link to="/login" className="font-bold text-forest-950 hover:text-gold-700 hover:underline">
             Sign In Here
           </Link>
