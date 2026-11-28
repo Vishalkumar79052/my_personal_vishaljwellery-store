@@ -194,22 +194,87 @@ html.dark textarea:disabled {
   color: #8c968e;
 }
 
+html.dark .luxury-navbar {
+  background-color: rgba(255, 255, 255, 0.97);
+  background-image: none;
+  border-bottom-color: rgba(231, 229, 228, 0.9);
+  box-shadow: 0 4px 20px -6px rgba(0, 0, 0, 0.35);
+}
+
+html.dark .luxury-navbar input:not([type="checkbox"]):not([type="radio"]) {
+  background-color: #faf9f6;
+  border-color: #e7e5e4;
+  color: #1c1917;
+}
+
+html.dark .luxury-navbar input::placeholder {
+  color: #a8a29e;
+}
+
+html.dark .luxury-navbar .text-forest-950,
+html.dark .luxury-navbar .text-emerald-950,
+html.dark .luxury-navbar .text-stone-900 {
+  color: #061508;
+}
+
+html.dark .luxury-navbar .text-stone-700,
+html.dark .luxury-navbar .text-stone-600 {
+  color: #44403c;
+}
+
+html.dark .luxury-navbar .text-stone-500,
+html.dark .luxury-navbar .text-stone-400 {
+  color: #78716c;
+}
+
+html.dark .luxury-navbar .text-gold-700,
+html.dark .luxury-navbar .text-amber-700,
+html.dark .luxury-navbar .text-amber-800 {
+  color: #92400e;
+}
+
+html.dark .luxury-navbar .text-emerald-800 {
+  color: #065f46;
+}
+
+html.dark .luxury-navbar .bg-emerald-50 {
+  background-color: #ecfdf5;
+}
+
+html.dark .luxury-navbar .bg-amber-100 {
+  background-color: #fef3c7;
+}
+
+html.dark .luxury-navbar .text-amber-950 {
+  color: #451a03;
+}
+
+html.dark .luxury-navbar .bg-white {
+  background-color: #ffffff;
+}
+
+html.dark .luxury-navbar .bg-stone-100,
+html.dark .luxury-navbar .hover\:bg-stone-100:hover,
+html.dark .luxury-navbar .hover\:bg-stone-100\/70:hover {
+  background-color: #f5f5f4;
+}
+
 /* Canvas & Card Surfaces */
-html.dark .bg-\[\#FAF9F6\],
-html.dark .bg-\[\#FAF8F5\],
-html.dark .bg-\[\#FAF9F6\]\/70,
-html.dark .bg-\[\#FAF9F6\]\/50,
-html.dark .bg-\[\#F7F4EE\],
-html.dark .bg-\[\#F7F5F0\],
-html.dark .bg-\[\#F4F1EA\]\/60 {
+:where(html.dark) .bg-\[\#FAF9F6\],
+:where(html.dark) .bg-\[\#FAF8F5\],
+:where(html.dark) .bg-\[\#FAF9F6\]\/70,
+:where(html.dark) .bg-\[\#FAF9F6\]\/50,
+:where(html.dark) .bg-\[\#F7F4EE\],
+:where(html.dark) .bg-\[\#F7F5F0\],
+:where(html.dark) .bg-\[\#F4F1EA\]\/60 {
   background-color: #0e1612;
 }
 
-html.dark .bg-white,
-html.dark .bg-white\/95,
-html.dark .bg-white\/90,
-html.dark .bg-white\/85,
-html.dark .bg-white\/80 {
+:where(html.dark) .bg-white,
+:where(html.dark) .bg-white\/95,
+:where(html.dark) .bg-white\/90,
+:where(html.dark) .bg-white\/85,
+:where(html.dark) .bg-white\/80 {
   background-color: #131d18;
 }
 
@@ -334,76 +399,82 @@ html.dark .border-red-200 {
   border-color: rgba(244, 63, 94, 0.35);
 }
 
-/* Typography Hierarchy */
-html.dark .text-stone-950,
-html.dark .text-stone-900,
-html.dark .text-forest-950,
-html.dark .text-forest-900,
-html.dark .text-ink {
+/* Typography Hierarchy (low specificity so dark:* utilities win) */
+:where(html.dark) .text-stone-950,
+:where(html.dark) .text-stone-900,
+:where(html.dark) .text-forest-950,
+:where(html.dark) .text-forest-900,
+:where(html.dark) .text-ink {
   color: #f4f1ea;
 }
 
-html.dark .text-stone-800,
-html.dark .text-stone-700,
-html.dark .text-forest-800 {
+:where(html.dark) .text-stone-800,
+:where(html.dark) .text-stone-700,
+:where(html.dark) .text-forest-800 {
   color: #ddd8ce;
 }
 
-html.dark .text-stone-600 {
+:where(html.dark) .text-stone-600 {
   color: #b8b3a8;
 }
 
-html.dark .text-stone-500,
-html.dark .text-stone-400 {
+:where(html.dark) .text-stone-500,
+:where(html.dark) .text-stone-400 {
   color: #919992;
 }
 
-html.dark .text-emerald-950,
-html.dark .text-emerald-900,
-html.dark .text-emerald-800 {
+:where(html.dark) .text-emerald-950,
+:where(html.dark) .text-emerald-900,
+:where(html.dark) .text-emerald-800 {
   color: #6ee7b7;
 }
 
-html.dark .text-amber-950,
-html.dark .text-amber-900,
-html.dark .text-amber-800,
-html.dark .text-amber-700,
-html.dark .text-gold-700 {
+:where(html.dark) .text-amber-950,
+:where(html.dark) .text-amber-900,
+:where(html.dark) .text-amber-800,
+:where(html.dark) .text-amber-700,
+:where(html.dark) .text-gold-700 {
   color: #fcd34d;
 }
 
-html.dark .text-rose-950,
-html.dark .text-rose-900,
-html.dark .text-rose-800,
-html.dark .text-rose-700,
-html.dark .text-red-800,
-html.dark .text-red-700,
-html.dark .text-red-600 {
+/* Preserve dark ink on bright gold/amber badges & buttons */
+html.dark .bg-amber-400,
+html.dark .btn-gold {
+  color: #061508;
+}
+
+:where(html.dark) .text-rose-950,
+:where(html.dark) .text-rose-900,
+:where(html.dark) .text-rose-800,
+:where(html.dark) .text-rose-700,
+:where(html.dark) .text-red-800,
+:where(html.dark) .text-red-700,
+:where(html.dark) .text-red-600 {
   color: #fda4af;
 }
 
-html.dark .text-blue-900,
-html.dark .text-blue-800 {
+:where(html.dark) .text-blue-900,
+:where(html.dark) .text-blue-800 {
   color: #93c5fd;
 }
 
-html.dark .text-purple-950,
-html.dark .text-purple-900,
-html.dark .text-purple-800,
-html.dark .text-purple-700 {
+:where(html.dark) .text-purple-950,
+:where(html.dark) .text-purple-900,
+:where(html.dark) .text-purple-800,
+:where(html.dark) .text-purple-700 {
   color: #d8b4fe;
 }
 
-html.dark .text-teal-900,
-html.dark .text-teal-800 {
+:where(html.dark) .text-teal-900,
+:where(html.dark) .text-teal-800 {
   color: #5eead4;
 }
 
-html.dark .hover\:text-stone-950:hover,
-html.dark .hover\:text-stone-900:hover,
-html.dark .hover\:text-emerald-950:hover,
-html.dark .hover\:text-emerald-900:hover,
-html.dark .hover\:text-forest-950:hover {
+:where(html.dark) .hover\:text-stone-950:hover,
+:where(html.dark) .hover\:text-stone-900:hover,
+:where(html.dark) .hover\:text-emerald-950:hover,
+:where(html.dark) .hover\:text-emerald-900:hover,
+:where(html.dark) .hover\:text-forest-950:hover {
   color: #fde68a;
 }
 

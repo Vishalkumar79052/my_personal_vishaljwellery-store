@@ -93,7 +93,7 @@ const AdminDashboardLayout = () => {
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B110E] text-[#1F2421] dark:text-[#F4F1EA] flex flex-col font-sans transition-colors">
       {/* Top Luxury Executive Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs">
+      <header className="luxury-navbar sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs transition-colors">
         <div className="px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
           {/* Left: Brand & Mobile Toggle */}
           <div className="flex items-center gap-3">

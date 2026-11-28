@@ -68,7 +68,7 @@ const UserDashboardLayout = () => {
   return (
     <div className="min-h-screen bg-[#FAF9F6] dark:bg-[#0B110E] text-[#1F2421] dark:text-[#F4F1EA] flex flex-col font-sans transition-colors">
       {/* Top Luxury Customer Account Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs">
+      <header className="luxury-navbar sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-stone-200/80 shadow-xs transition-colors">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
           {/* Left: Brand & Mobile Drawer Toggle */}
           <div className="flex items-center gap-3">
@@ -200,11 +200,10 @@ const UserDashboardLayout = () => {
                     key={link.to}
                     to={link.to}
                     end={link.end}
-                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium transition-all ${
-                      isActive
+                    className={`flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-xs font-medium transition-all ${isActive
                         ? "bg-gradient-to-r from-emerald-900 to-emerald-800 text-amber-100 font-semibold shadow-xs border border-emerald-700"
                         : "text-stone-600 hover:text-stone-950 hover:bg-[#F7F5F0]"
-                    }`}
+                      }`}
                   >
                     <Icon className={`w-4 h-4 shrink-0 ${isActive ? "text-amber-300" : "text-stone-400"}`} />
                     <span className="flex-1">{link.label}</span>
@@ -304,10 +303,9 @@ const UserDashboardLayout = () => {
                         end={link.end}
                         onClick={() => setMobileOpen(false)}
                         className={({ isActive }) =>
-                          `flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-medium transition-all ${
-                            isActive
-                              ? "bg-emerald-900 text-amber-100 font-semibold shadow-xs"
-                              : "text-stone-700 hover:bg-stone-50"
+                          `flex items-center gap-3 px-3.5 py-3 rounded-2xl text-xs font-medium transition-all ${isActive
+                            ? "bg-emerald-900 text-amber-100 font-semibold shadow-xs"
+                            : "text-stone-700 hover:bg-stone-50"
                           }`
                         }
                       >

@@ -42,7 +42,7 @@ const Navbar = () => {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs font-sans">
+    <header className="luxury-navbar sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200/80 shadow-xs font-sans transition-colors">
       {/* Top Luxury Announcement Ribbon */}
       <div className="bg-gradient-to-r from-forest-950 via-forest-900 to-stone-950 text-amber-200/90 py-1.5 px-4 text-center text-[10px] sm:text-[11px] font-medium tracking-wider border-b border-amber-400/20">
         <div className="max-w-7xl mx-auto flex items-center justify-center gap-2">
@@ -102,7 +102,7 @@ const Navbar = () => {
             )}
           </Link>
 
-          <div className="h-4 w-px bg-stone-300 dark:bg-stone-700 mx-1" />
+          <div className="h-4 w-px bg-stone-300 mx-1" />
 
           <ThemeToggle />
 
